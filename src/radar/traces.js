@@ -1,6 +1,7 @@
 import { egoToXY } from "./coordinates";
 import { outerRadius, ringRadii } from "./geometry";
 import { egoIconLength } from "./jetIcon";
+import { overlayTraces } from "./overlay";
 
 export function createLine(x, y, color, width = 1.5, dash = "solid") {
   return {
@@ -161,7 +162,7 @@ function sensorFor(sensorById, radarId) {
   );
 }
 
-export function buildRadarTraces({ snapshot, sensorById, viewRange, layers }) {
+export function buildRadarTraces({ snapshot, sensorById, viewRange, layers, messages }) {
   const result = [];
   const radii = ringRadii(viewRange);
   const outer = radii[radii.length - 1];
@@ -178,6 +179,12 @@ export function buildRadarTraces({ snapshot, sensorById, viewRange, layers }) {
   if (layers.azimuth && outer) {
     result.push(createAzimuthScale(outer, Math.max(spokeInner, outer * 0.08)));
     result.push(createAzimuthLabels(outer));
+  }
+
+  if (layers.overlay) {
+    result.push(
+      ...overlayTraces(messages, (radarId) => sensorFor(sensorById, radarId).color),
+    );
   }
 
   for (const detection of snapshot.detections) {
